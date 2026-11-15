@@ -19,8 +19,8 @@ Syllabuddy now shows in the Extensions menu (the puzzle piece). Pin it to keep i
 ## Set up
 
 1. Click the Syllabuddy icon and turn on **On for Brightspace**.
-2. Click the gear to open settings, pick an AI provider, and paste an API key. The settings page links to where each provider gives you one. Syllabuddy uses the key to read your syllabi; it is stored only in your browser.
-3. Open [Brightspace](https://brightspace.usc.edu). Your home page gets a "Coming up" list, and each course's Grades page gets your standing and sliders.
+2. Click the gear to open settings, pick an AI provider, and **paste an API key.** The settings page links to where each provider gives you one. Syllabuddy uses the key to read your syllabi; it is stored only in your browser.
+3. Open [Brightspace](https://brightspace.usc.edu) and **go to a course's Grades page, then upload that courses syllabus**. Your home page gets a "Coming up" list, and each course's Grades page gets your current grade letter and an agent to simulate grade scenarios.
 
 To run without a key, choose **Local model** in settings and point it at Ollama or LM Studio.
 
