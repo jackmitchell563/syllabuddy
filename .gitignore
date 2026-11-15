@@ -1,0 +1,9 @@
+# Only the README, the icon and the packaged extension are published. Everything else stays local.
+/*
+!/.gitignore
+!/README.md
+!/releases/
+!/static/
+/static/*
+!/static/icon-128.png
+.DS_Store
