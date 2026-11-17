@@ -1,0 +1,77 @@
+/* Banner slot on the grades page: reading line, upload zone, rules component. */
+
+.pn-banner { margin: 0 0 1.2rem; }
+
+/* ── Upload zone (D7) ── */
+.pn-drop {
+  max-width: 46rem;
+  margin-inline: auto;
+  padding: 0.9rem 1rem;
+  border: 1px dashed color-mix(in srgb, var(--pn-t) 40%, var(--pn-b));
+  border-radius: 0.3rem;
+  text-align: center;
+}
+.pn-drop-over { border-color: var(--pn-l); background: color-mix(in srgb, var(--pn-l) 6%, var(--pn-b)); }
+.pn-drop-title { margin: 0; font-size: 0.8rem; line-height: 1.2rem; }
+.pn-drop-hint { margin: 0; font-size: 0.7rem; line-height: 1rem; color: var(--pn-muted); }
+.pn-drop-why { margin: 0.4rem 0 0; font-size: 0.7rem; line-height: 1rem; color: var(--pn-muted); }
+.pn-drop .pn-line { margin-top: 0.4rem; }
+
+/* ── Rules component (D8, D8b, D9) ── */
+.pn-rules { max-width: 62rem; font-size: 0.8rem; line-height: 1.2rem; padding: 0.3rem 0.9rem; border: 1px solid var(--pn-line); border-radius: 0.3rem; }
+.pn-rules-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 1.8rem; }
+.pn-rules-title { font-weight: 700; }
+.pn-rules-legend { font-weight: 400; }
+/* The legend's colour word wears the highlight it describes. */
+.pn-swatch { background: var(--pn-tint); padding: 0 0.15rem; border-radius: 0.2rem; }
+.pn-rules-head-actions { display: inline-flex; align-items: center; gap: 0.9rem; flex: none; }
+.pn-rules-toggle {
+  font: inherit;
+  font-weight: 700;
+  color: var(--pn-t);
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 2px;
+}
+.pn-rules-toggle:focus-visible { outline: none; box-shadow: var(--pn-ring); }
+
+/* The rules sit under their heading: smaller, indented, below a line darker than the ones between them. */
+.pn-rules-list {
+  list-style: none;
+  margin: 0.3rem 0 0;
+  padding: 0 0 0 1.2rem;
+  font-size: 12px;
+  line-height: 18px;
+  border-top: 1px solid var(--d2l-color-galena, #6e7477);
+}
+.pn-rule { margin: 0; padding: 0.3rem 0; border-top: 1px solid var(--pn-line); }
+.pn-rule:first-child { border-top: 0; }
+.pn-rule-flag:first-child { margin-top: 0.3rem; }
+.pn-rule-line { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.pn-rule-text { min-width: 0; }
+.pn-rule-actions { display: inline-flex; align-items: baseline; gap: 0.9rem; flex: none; white-space: nowrap; }
+.pn-rule-page { color: var(--pn-muted); }
+.pn-rule-ok { color: var(--pn-muted); }
+.pn-quote { margin: 0.2rem 0 0; font-size: 0.7rem; line-height: 1.05rem; color: var(--pn-t); max-width: 52rem; }
+
+/* Flagged rules and proposed changes: tinted, first in the list (D9) */
+.pn-rule-flag { background: var(--pn-tint); padding: 0.5rem 0.75rem; border-top: 0; border-radius: 0.3rem; margin-bottom: 0.3rem; }
+.pn-flag-q { margin: 0; font-weight: 700; }
+.pn-flag-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.6rem; margin-top: 0.45rem; }
+
+/* Inline editor (D8b: Confirm and Cancel) */
+.pn-edit { padding: 0.3rem 0 0.2rem; }
+.pn-edit-fields { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.5rem 0.75rem; }
+.pn-edit-scale { display: flex; flex-wrap: wrap; gap: 0.4rem 0.6rem; }
+.pn-edit-wide { flex: 1 1 24rem; display: flex; }
+.pn-edit-wide .pn-field { flex: 1; }
+.pn-edit-actions { display: flex; align-items: center; gap: 0.6rem; margin-top: 0.55rem; }
+.pn-edit-remove { margin-left: auto; }
+
+.pn-rules-list .pn-quote { font-size: inherit; line-height: inherit; }

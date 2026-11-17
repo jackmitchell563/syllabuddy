@@ -1,9 +1,11 @@
-# Only the README, the icon and the packaged extension are published. Everything else stays local.
-/*
-!/.gitignore
-!/README.md
-!/releases/
-!/static/
-/static/*
-!/static/icon-128.png
+# Private: saved Brightspace pages, grades, and the notes and tests that quote them.
+/test/
+/scratch/
+/pitch/
+/reference/
+/CONTEXT.md
+# Generated.
+/node_modules/
+/dist/
+/.pw-results/
 .DS_Store

@@ -1,0 +1,225 @@
+/*
+ * Shared styles for everything Syllabuddy adds to Brightspace pages.
+ * Every selector starts with .pn- so nothing here can touch Brightspace's own elements.
+ *
+ * Looking native (reference/dom-contract.md section 6):
+ *  - Buttons, inputs, selects and labels use Brightspace's own classes (d2l-button, d2l-edit,
+ *    d2l-select, d2l-label), so the page's stylesheet draws them. We only size and place them.
+ *  - Colours are Brightspace's own theme tokens, with its light values as fallbacks. If D2L ever
+ *    switches its dark token set on, this follows without a change.
+ *  - 1rem is 20px on Brightspace: 0.8rem is its table text (16px), 0.7rem its small text (14px).
+ */
+
+.pn-root,
+.pn-row {
+  --pn-t: var(--d2l-theme-text-color-static-standard, #202122);
+  --pn-muted: var(--d2l-theme-text-color-static-subtle, #494c4e);
+  --pn-faint: var(--d2l-theme-text-color-static-faint, #6e7477);
+  --pn-b: var(--d2l-theme-background-color-base, #fff);
+  --pn-l: var(--d2l-theme-text-color-interactive-default, #006fbf);
+  --pn-l-hover: var(--d2l-theme-text-color-interactive-hover, #004489);
+  /* Brightspace's one interactive colour. The navbar's brand colour differs per course, so it is not used. */
+  --pn-a: var(--pn-l);
+  --pn-line: var(--d2l-theme-border-color-standard, #cdd5dc);
+  --pn-line-subtle: var(--d2l-theme-border-color-subtle, #e3e9f1);
+  --pn-fill: var(--d2l-theme-background-color-interactive-faint-default, #f9fbff);
+  --pn-tint: var(--d2l-color-carnelian-plus-1, #fff3e0);
+  --pn-danger: var(--d2l-theme-status-color-error, #cd2026);
+  --pn-focus: var(--d2l-focus-ring-color, var(--d2l-theme-border-color-focus, #006fbf));
+}
+
+.pn-root { color: var(--pn-t); box-sizing: border-box; }
+.pn-root *,
+.pn-root *::before,
+.pn-root *::after { box-sizing: border-box; }
+
+.pn-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.pn-muted { color: var(--pn-muted); }
+.pn-danger { color: var(--pn-danger); }
+.pn-icon { vertical-align: -0.12em; flex: none; }
+
+/* ── Buttons: Brightspace's .d2l-button draws them; its trailing margin is for button rows we do not use ── */
+.pn-root .pn-btn { margin: 0; }
+.pn-root .pn-btn-small { min-height: 1.5rem; padding: 0 0.6rem; }
+
+/* A button that reads as a native link (Confirm, Edit, Replace syllabus, Show all, Open settings). */
+.pn-link {
+  font: inherit;
+  letter-spacing: inherit;
+  color: var(--pn-l);
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  text-decoration: none;
+  border-radius: 2px;
+}
+.pn-link:hover { color: var(--pn-l-hover); text-decoration: underline; }
+.pn-link:focus-visible { outline: 2px solid var(--pn-focus); outline-offset: 1px; text-decoration: underline; }
+.pn-link:disabled { color: var(--pn-faint); cursor: default; text-decoration: none; }
+
+/* ── Fields: .d2l-label, .d2l-edit and .d2l-select are Brightspace's; .d2l-edit is 100% wide, so the wrapper sets the width ── */
+.pn-field { display: inline-flex; flex-direction: column; vertical-align: bottom; width: 14rem; }
+.pn-field-narrow { width: 5.5rem; }
+.pn-field-auto { width: auto; }
+.pn-root .pn-field .d2l-label { margin: 0 0 0.2rem; }
+.pn-field-row { display: flex; align-items: center; gap: 0.3rem; }
+.pn-suffix { color: var(--pn-t); font-size: 0.8rem; }
+
+/* ── Slider (CONTEXT.md D3b; behaviour in reference/tandem-mock.html). Brightspace has no slider; this is ours, in its colours. ── */
+.pn-slider-wrap { display: block; min-width: 9rem; }
+.pn-slider {
+  position: relative;
+  height: 26px;
+  margin: 0 13px;
+  cursor: pointer;
+  touch-action: none;
+  outline: none;
+  user-select: none;
+}
+.pn-slider-track {
+  position: absolute;
+  left: -13px;
+  right: -13px;
+  top: 11px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--d2l-color-mica, #cdd5dc);
+}
+.pn-slider-reach { position: absolute; top: 11px; height: 4px; border-radius: 2px; background: var(--pn-a); }
+.pn-slider-handle {
+  position: absolute;
+  top: 0;
+  width: 26px;
+  height: 26px;
+  margin-left: -13px;
+  border-radius: 50%;
+  background: var(--pn-b);
+  border: 1px solid var(--d2l-theme-border-color-emphasized, #6e7477);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--pn-b);
+}
+.pn-slider-locked .pn-slider-handle, .pn-slider-in .pn-slider-handle { background: var(--pn-a); border-color: var(--pn-a); }
+.pn-slider:focus-visible .pn-slider-handle { outline: 2px solid var(--pn-focus); outline-offset: 2px; }
+.pn-slider-ticks {
+  position: relative;
+  height: 0.9rem;
+  margin: 2px 13px 0;
+  font-size: 0.6rem;
+  line-height: 0.9rem;
+  color: var(--pn-faint);
+}
+/* A letter is a shortcut: clicking it sets the slider to that letter's cutoff. */
+.pn-slider-ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; cursor: pointer; }
+.pn-slider-ticks .pn-tick-on { font-weight: 700; color: var(--pn-t); }
+/* A letter that can still be reached wears the fill's colour. */
+.pn-slider-ticks .pn-tick-in { color: var(--pn-a); }
+/* The drag hint: soft rings leaving the handle's edge (Slider's `pulse`). */
+.pn-pulses { position: absolute; inset: 0; pointer-events: none; }
+.pn-pulse { position: absolute; top: 0; width: 26px; height: 26px; margin-left: -13px; border: 1px solid var(--pn-l); border-radius: 50%; opacity: 0; animation: pn-pulse 2.5s ease-out forwards; }
+@keyframes pn-pulse {
+  from { transform: scale(1); opacity: 0.45; }
+  to { transform: scale(2.6); opacity: 0; }
+}
+
+/* ── Spinner: quiet, small, no colour of its own ── */
+.pn-spinner {
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  border: 2px solid var(--pn-line);
+  border-top-color: var(--pn-faint);
+  border-radius: 50%;
+  vertical-align: -0.08em;
+  animation: pn-spin 0.9s linear infinite;
+}
+@keyframes pn-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .pn-spinner { animation-duration: 4s; } }
+
+/* ── Scan progress: a thin bar with the current step centred under it ── */
+.pn-scan { max-width: 24rem; margin: 0.4rem auto; text-align: center; }
+.pn-scan-bar { height: 3px; margin: 0 0 0.4rem; border-radius: 2px; background: var(--pn-line-subtle); overflow: hidden; }
+.pn-scan-fill { height: 100%; border-radius: 2px; background: var(--pn-l); transition: width 0.5s ease-out; }
+
+/* ── Tooltip: looks like Brightspace's, but instant (its own waits 300 ms; D15 wants no delay) ── */
+.pn-tip-anchor { position: relative; display: inline-block; }
+.pn-tip {
+  display: none;
+  position: absolute;
+  bottom: calc(100% + 8px);
+  right: -0.5rem;
+  z-index: 1000;
+  white-space: nowrap;
+  font-size: 0.7rem;
+  line-height: 0.9rem;
+  font-weight: 400;
+  padding: 9px 14px 10px;
+  border-radius: 0.3rem;
+  background: var(--d2l-color-ferrite, #202122);
+  color: #fff;
+  pointer-events: none;
+}
+.pn-tip-open { display: block; }
+
+/* ── Popover (syllabus quote) ── */
+.pn-popover {
+  position: absolute;
+  z-index: 1000;
+  top: calc(100% + 4px);
+  right: 0;
+  width: min(28rem, 80vw);
+  padding: 0.6rem 0.75rem;
+  background: var(--pn-b);
+  border: 1px solid var(--pn-line);
+  border-radius: 8px;
+  box-shadow: var(--d2l-theme-shadow-floating, 0 2px 12px 0 rgba(0, 0, 0, 0.15));
+  font-size: 0.8rem;
+  line-height: 1.2rem;
+  font-weight: 400;
+  text-align: left;
+  white-space: normal;
+}
+
+/* ── Modal: our own confirmation dialog (D14), drawn like Brightspace's confirm dialog ── */
+.pn-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 75px;
+  background: color-mix(in srgb, var(--d2l-theme-backdrop-background-color, #f9fbff) 70%, transparent);
+}
+.pn-modal {
+  width: min(420px, calc(100vw - 2rem));
+  padding: 19px 30px 30px;
+  background: var(--pn-b);
+  color: var(--pn-t);
+  border: 1px solid var(--pn-line);
+  border-radius: 8px;
+  box-shadow: var(--d2l-theme-shadow-floating, 0 2px 12px 0 rgba(0, 0, 0, 0.15));
+}
+.pn-modal-title { font-size: 1rem; line-height: 1.5rem; font-weight: 700; margin: 0 0 0.9rem; padding: 0; }
+.pn-modal-body { font-size: 0.8rem; line-height: 1.2rem; margin: 0 0 1.2rem; }
+.pn-modal-actions { display: flex; gap: 0.9rem; }
+
+/* ── Banner slot: the consent notice and one-line states (used on both pages) ── */
+.pn-notice-text { margin: 0 0 0.6rem; font-size: 0.8rem; line-height: 1.2rem; }
+.pn-line { margin: 0; font-size: 0.8rem; line-height: 1.2rem; }
+
+/* Our controls are for the screen; Brightspace's Print is window.print(). */
+@media print {
+  .pn-banner, .pn-ask, .pn-target, .pn-card-rule, .pn-slider-wrap, .pn-modal-backdrop { display: none !important; }
+}

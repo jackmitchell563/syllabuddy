@@ -1,0 +1,106 @@
+/* Popup and settings page. These are the extension's own pages, styled to sit next to Brightspace without imitating it. */
+
+:root {
+  --t: #202122;
+  --b: #ffffff;
+  --muted: #6e7477;
+  --line: #cdd5dc;
+  --link: #006fbf;
+  --soft: #f1f5fb;
+  --danger: #b6201f;
+  --warn-bg: #fff6e5;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --t: #e8eaed;
+    --b: #1f2023;
+    --muted: #a3a8ad;
+    --line: #3d4146;
+    --link: #6cb6f5;
+    --soft: #2a2c30;
+    --danger: #ff8a85;
+    --warn-bg: #3a3222;
+  }
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font: 14px/1.45 Lato, 'Lucida Sans Unicode', 'Lucida Grande', system-ui, sans-serif;
+  color: var(--t);
+  background: var(--b);
+}
+h1 { font-size: 20px; font-weight: 700; margin: 0 0 16px; }
+h2 { font-size: 15px; font-weight: 700; margin: 0 0 10px; }
+p { margin: 0; }
+
+.pn-link { font: inherit; color: var(--link); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: none; }
+.pn-link:hover { text-decoration: underline; }
+.pn-link:focus-visible, .pn-iconbtn:focus-visible, .pn-btn:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+
+.pn-warn { background: var(--warn-bg); border-radius: 6px; padding: 8px 10px; font-size: 13px; }
+
+/* Switch */
+.pn-switch-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 6px 0; cursor: pointer; }
+.pn-switch {
+  appearance: none;
+  flex: none;
+  width: 36px;
+  height: 20px;
+  margin: 0;
+  border-radius: 10px;
+  background: var(--line);
+  position: relative;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+.pn-switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--b);
+  transition: transform 0.12s;
+}
+.pn-switch:checked { background: var(--link); }
+.pn-switch:checked::after { transform: translateX(16px); }
+.pn-switch:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+
+/* Popup */
+.pn-popup { width: 260px; }
+.pn-pop { padding: 12px 14px 14px; }
+.pn-pop-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.pn-pop-name { font-weight: 700; }
+.pn-iconbtn { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border: 0; border-radius: 6px; background: none; color: var(--muted); cursor: pointer; }
+.pn-iconbtn:hover { background: var(--soft); color: var(--t); }
+.pn-pop .pn-warn { margin-top: 8px; }
+
+/* Settings page */
+.pn-page { max-width: 560px; margin: 0 auto; padding: 32px 20px 48px; }
+.pn-page > .pn-warn { margin-bottom: 16px; }
+.pn-sec { padding: 14px 0; border-top: 1px solid var(--line); }
+.pn-form { display: flex; flex-direction: column; gap: 12px; }
+.pn-f { display: flex; flex-direction: column; gap: 4px; }
+.pn-f > span { font-size: 13px; font-weight: 700; display: flex; justify-content: space-between; }
+.pn-f-aside { font-weight: 400; }
+.pn-f input, .pn-f select {
+  font: inherit;
+  color: var(--t);
+  background: var(--b);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 7px 10px;
+  width: 100%;
+}
+.pn-f input:focus, .pn-f select:focus { outline: 2px solid var(--link); outline-offset: -1px; border-color: var(--link); }
+.pn-actions { display: flex; align-items: center; gap: 12px; min-height: 36px; }
+.pn-btn { font: inherit; font-weight: 700; font-size: 13px; padding: 8px 20px; border: 0; border-radius: 6px; background: var(--soft); color: var(--t); cursor: pointer; }
+.pn-btn-primary { background: var(--link); color: var(--b); }
+.pn-btn:disabled { opacity: 0.55; cursor: default; }
+.pn-result { font-size: 13px; color: var(--muted); }
+.pn-result-error { color: var(--danger); }
+.pn-privacy { padding-top: 14px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }

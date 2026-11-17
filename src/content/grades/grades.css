@@ -1,0 +1,71 @@
+/*
+ * Grades page: the card and the controls we put in table rows.
+ * Flat, like the page around it: no box, no shadow. See reference/architecture.md section 6.
+ */
+
+/* ── Course card (D3, D3b, D11) ── */
+/*
+ * The card and our root are not boxes of their own (display: contents), so the pinned bar's containing
+ * block is the page's content column, which also holds the grade table: the bar can stay stuck all the way down it.
+ */
+.pn-grades, .pn-card { display: contents; }
+/* Narrower than the table, so centred over it. */
+.pn-now, .pn-card-rule, .pn-pin > * { max-width: 46rem; margin-inline: auto; }
+/* Caption, target slider and text line: pinned to the top of the window once the page scrolls past them. */
+/* Its box starts right under the separator (all the room above the caption is its own padding), so it sticks with the separator's bottom edge at the top of the window. */
+.pn-pin { position: sticky; top: 0; z-index: 10; margin: 0 0 1.2rem; padding: 25px 0 0.4rem; background: var(--pn-b); }
+.pn-pin.pn-stuck { box-shadow: 0 1px 0 var(--pn-line); }
+.pn-pin > :last-child { margin-bottom: 0; }
+/* Where the student stands now: boxed and centred, apart from the grade they are aiming for below. */
+.pn-now { margin-block: 0 0.75rem; text-align: center; }
+.pn-now-box { display: inline-block; margin: 0 0 0.4rem; padding: 0.3rem 1.2rem; border: 1px solid var(--pn-line); border-radius: 0.3rem; }
+.pn-now-label { font-size: 0.8rem; line-height: 1.2rem; color: var(--pn-muted); }
+.pn-letter { font-size: 2rem; line-height: 2.4rem; font-weight: 700; }
+.pn-letter-none { font-size: 1.2rem; line-height: 1.8rem; }
+.pn-card-sub { margin: 0; font-size: 0.8rem; line-height: 1.2rem; color: var(--pn-muted); }
+/* Sets what is so far apart from what is wanted, so the big letter is not read as the target. */
+.pn-card-rule { border-top: 1px solid var(--pn-line); margin-block: 0; }
+.pn-target { max-width: 46rem; }
+.pn-caption { margin-block: 0 0.5rem; font-size: 24px; line-height: 1.7rem; font-weight: 700; text-align: center; }
+.pn-target { margin-block: 0 0.75rem; }
+
+/* ── Brightspace's own final grade on one line: title left, fields centred, the last one right ── */
+.pn-final { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; align-items: center; margin: 0 0 0.6rem; font-size: 0.8rem; line-height: 1.2rem; }
+.pn-final > * { padding: 0.15rem 1rem; text-align: center; }
+.pn-final > * + * { border-inline-start: 1px solid var(--pn-line); }
+.pn-final > :first-child { padding-inline-start: 0; text-align: start; font-weight: 700; }
+.pn-final > :last-child { padding-inline-end: 0; text-align: end; }
+.pn-final-label { font-size: 0.7rem; line-height: 1rem; color: var(--pn-muted); }
+
+/* Brightspace's own number, under the grade table. */
+/* Brightspace's grid keeps 29px of empty room under the table and the page 10px under its content: these margins leave 20px on both sides of the line. */
+.pn-fcg { margin: -9px 0 10px; font-size: 0.8rem; line-height: 1.2rem; color: var(--pn-muted); }
+
+/* ── The text line (D11): one input, no chat ── */
+.pn-ask-row { display: flex; align-items: center; gap: 0.5rem; }
+.pn-ask-row { max-width: 46rem; }
+.pn-ask-out { margin-top: 0.35rem; min-height: 0; }
+
+/* ── Slider and number in a table row (D5) ── */
+/* Regular weight, like Brightspace's own grade values; the link colour marks it as a number the calculator set. */
+.pn-num { display: inline-flex; align-items: center; justify-content: flex-end; gap: 1px; color: var(--pn-l); }
+.pn-num-locked { color: var(--pn-t); }
+.pn-num-over { color: var(--pn-danger); }
+.pn-num-input {
+  font: inherit;
+  color: inherit;
+  width: 2.6em;
+  padding: 0.1rem 0.2rem;
+  text-align: right;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 0.2rem;
+  margin: 0;
+}
+.pn-num-input:hover { border-color: var(--pn-line); }
+.pn-num-input:focus { outline: 2px solid var(--pn-l); outline-offset: -2px; border-color: var(--pn-l); color: var(--pn-t); }
+.pn-num-pct { min-width: 0.8em; }
+
+/* Brightspace's own elements that we hide while ours stand in for them. Hidden, never removed. */
+.pn-native-hidden { display: none !important; }
+

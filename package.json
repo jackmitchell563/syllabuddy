@@ -1,0 +1,36 @@
+{
+  "name": "syllabuddy",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Chrome extension for USC Brightspace: reads the syllabus, shows where you stand.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "zip": "node scripts/build.mjs && mkdir -p releases && rm -f releases/syllabuddy.zip && cd dist && zip -qr ../releases/syllabuddy.zip .",
+    "watch": "node scripts/build.mjs --watch",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p test",
+    "test": "vitest run",
+    "e2e": "playwright test --config test/e2e/playwright.config.ts"
+  },
+  "dependencies": {
+    "@ai-sdk/anthropic": "^4.0.105",
+    "@ai-sdk/google": "^4.0.121",
+    "@ai-sdk/openai": "^4.0.118",
+    "@ai-sdk/openai-compatible": "^3.0.92",
+    "@openrouter/ai-sdk-provider": "^3.1.0",
+    "ai": "^7.0.173",
+    "fflate": "^0.8.3",
+    "pdfjs-dist": "^5.6.205",
+    "preact": "^11.2.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@types/chrome": "^0.3.7",
+    "@types/node": "^26.6.6",
+    "esbuild": "^0.28.2",
+    "jsdom": "^27.0.1",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.12"
+  }
+}

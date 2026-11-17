@@ -1,0 +1,29 @@
+/* Home banner (D2, D13–D15). The frame is Brightspace's own widget markup; only the list is ours. */
+
+.pn-up { width: calc(100% - 0.75rem); margin-left: 0.75rem; border-collapse: collapse; font-size: 0.8rem; line-height: 1.2rem; }
+.pn-up td { padding: 0.1rem 0.75rem 0.1rem 0; border-top: 1px solid var(--pn-line); vertical-align: baseline; }
+.pn-up tr:first-child td { border-top: 0; }
+.pn-up-date { width: 5rem; white-space: nowrap; color: var(--pn-muted); }
+.pn-up-course { width: 7rem; white-space: nowrap; }
+.pn-up-weight { width: 9rem; text-align: right; white-space: nowrap; font-weight: 700; padding-right: 0; }
+.pn-up td.pn-up-weight { padding-right: 0; }
+.pn-up-unconfirmed { font-weight: 400; color: var(--pn-muted); }
+.pn-up-q {
+  color: var(--pn-t);
+  text-decoration: underline dashed;
+  text-underline-offset: 0.2em;
+  padding: 0 0.25em;
+  border-radius: 2px;
+}
+.pn-up-q:focus-visible { outline: none; box-shadow: var(--pn-ring); }
+.pn-up-more { margin: 0.2rem 0 0 0.75rem; font-size: 0.8rem; line-height: 1.2rem; }
+
+/* Title line: the hide button sits at its right end; a bar separates it from the list. .pn-root outranks the page's own rules. */
+.pn-home.pn-root .d2l-homepage-header-wrapper { flex: 1; margin-right: 0; display: flex; align-items: center; justify-content: space-between; }
+.pn-home.pn-root .d2l-widget-content-padding { border-top: 1px solid var(--d2l-color-galena, #6e7477); padding-top: 0; }
+.pn-home .d2l-homepage-header-wrapper > .pn-link { color: var(--pn-muted); }
+.pn-home-hidden .d2l-widget-content { display: none; }
+.pn-home-hidden .d2l-heading { opacity: 0.5; }
+
+/* "Hide Brightspace's welcome banner" setting: hidden, never removed. */
+.pn-hide-welcome { display: none !important; }
