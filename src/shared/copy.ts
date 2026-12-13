@@ -128,6 +128,7 @@ export const copy = {
   // ── Table (D5, D6, D14) ──
   colWeight: 'Weight',
   notOnBrightspace: 'not on Brightspace',
+  submissions: (n: number) => `${n} submission${n === 1 ? '' : 's'}`,
   dropped: 'dropped',
   lowestDropped: (k: number) => (k === 1 ? 'lowest dropped' : `lowest ${k} dropped`),
   extraCredit: 'extra credit',

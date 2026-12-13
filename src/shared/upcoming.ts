@@ -23,7 +23,14 @@ export interface UpcomingRow {
   /** The course has no syllabus: show "?" in place of the weight. */
   needsSyllabus: boolean;
   onBrightspace: boolean;
+  /** The item's own Brightspace page (assignment or quiz), when it has one. */
+  url?: string;
+  /** Submissions the student has made to it, when at least one. */
+  submissions?: number;
 }
+
+/** What a row takes from the Brightspace tool that lists it. */
+const tool = (d: DueItem | undefined) => ({ url: d?.url, submissions: d?.submissions });
 
 /** Components that run all term rather than falling due on a day. */
 const ONGOING = /attend|particip|comment|discussion|engage|piazza|reflection/i;
@@ -66,7 +73,7 @@ export function upcomingRows(courses: CourseState[], now: Date): UpcomingRow[] {
       // No syllabus yet: Brightspace's own dated items, with no weight (D15).
       for (const d of future) {
         if (isGraded(d.name)) continue;
-        rows.push({ key: `${c.ou}:b:${normName(d.name)}:${d.due}`, ou: c.ou, code: c.code, name: d.name, due: d.due, weight: null, unconfirmed: false, needsSyllabus: true, onBrightspace: true });
+        rows.push({ key: `${c.ou}:b:${normName(d.name)}:${d.due}`, ou: c.ou, code: c.code, name: d.name, due: d.due, weight: null, unconfirmed: false, needsSyllabus: true, onBrightspace: true, ...tool(d) });
       }
       continue;
     }
@@ -84,14 +91,14 @@ export function upcomingRows(courses: CourseState[], now: Date): UpcomingRow[] {
       const due = item.due ?? c.dueOverrides?.[normName(item.name)] ?? fromBrightspace?.due ?? null;
       const t = parseDate(due)?.getTime();
       if (t == null || t < today) continue; // undated or past due: never in the banner (D13)
-      rows.push({ key: `${c.ou}:${item.id}`, ou: c.ou, code: c.code, name: item.name, due, weight: nominalWeight(model, item.id), unconfirmed, needsSyllabus: false, onBrightspace: item.onBrightspace });
+      rows.push({ key: `${c.ou}:${item.id}`, ou: c.ou, code: c.code, name: item.name, due, weight: nominalWeight(model, item.id), unconfirmed, needsSyllabus: false, onBrightspace: item.onBrightspace || !!fromBrightspace, ...tool(fromBrightspace) });
     }
 
     // Dated Brightspace items that match nothing in the rules: still work the student has to do.
     for (const d of future) {
       if (used.has(d) || isGraded(d.name)) continue;
       if (rows.some((r) => r.ou === c.ou && sameWork(r.name, d.name))) continue;
-      rows.push({ key: `${c.ou}:b:${normName(d.name)}:${d.due}`, ou: c.ou, code: c.code, name: d.name, due: d.due, weight: null, unconfirmed, needsSyllabus: false, onBrightspace: true });
+      rows.push({ key: `${c.ou}:b:${normName(d.name)}:${d.due}`, ou: c.ou, code: c.code, name: d.name, due: d.due, weight: null, unconfirmed, needsSyllabus: false, onBrightspace: true, ...tool(d) });
     }
   }
 

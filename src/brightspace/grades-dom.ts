@@ -158,7 +158,7 @@ export function locateGradesPage(doc: Document): GradesPageDom | null {
 }
 
 /** The final-grade block's fields as Brightspace words them, in page order. */
-export function finalFields(table: Element): { label: string; value: string }[] {
+function finalFields(table: Element): { label: string; value: string }[] {
   return [...table.querySelectorAll(':scope > tbody > tr > td.fl_n label.d2l-label')].map((label) => ({
     label: txt(label),
     value: txt(label.closest('tr')?.nextElementSibling?.querySelector('td.fct_w')),

@@ -58,6 +58,10 @@ export interface DueItem {
   name: string;
   /** ISO date-time. */
   due: string;
+  /** The assignment's or quiz's own page, when one of those tools lists the item. */
+  url?: string;
+  /** How many times the student has submitted to the assignment; absent when none or unknown. */
+  submissions?: number;
 }
 
 export interface CourseRef {

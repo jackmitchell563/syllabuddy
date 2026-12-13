@@ -8,9 +8,18 @@ import { nextRows, upcomingRows, type UpcomingRow } from '../../shared/upcoming'
 import { fmtWeight, parseDate } from '../../shared/util';
 import { app, useStore } from '../store';
 import { LinkButton, Tip } from '../ui/controls';
+import { CheckIcon } from '../ui/icons';
 
 export function gradesUrl(ou: string): string {
   return `/d2l/lms/grades/my_grades/main.d2l?ou=${encodeURIComponent(ou)}`;
+}
+
+/**
+ * The submission history page of the assignment whose submit page is `submitUrl` (only assignments have submissions).
+ * shortcut: grpid=0 is an individual assignment, upgrade to the folder's group id if group assignments open the wrong history.
+ */
+export function historyUrl(submitUrl: string): string {
+  return submitUrl.replace('folder_submit_files.d2l?', 'folders_history.d2l?grpid=0&isprv=0&bp=0&');
 }
 
 /** An on/off display choice kept in the page's own storage, so it survives a reload. */
@@ -67,7 +76,10 @@ export function Upcoming({ now, only }: { now: Date; only?: string[] }) {
                 <td class="pn-up-date">{when(r.due)}</td>
                 <td class="pn-up-course"><a class="pn-link" href={gradesUrl(r.ou)}>{r.code}</a></td>
                 <td class="pn-up-name">
-                  {r.name}
+                  {r.url ? <a class="pn-up-item" href={r.url}>{r.name}</a> : r.name}
+                  {r.submissions ? (
+                    <> <Tip text={copy.submissions(r.submissions)}><a class="pn-up-item" href={historyUrl(r.url!)} aria-label={copy.submissions(r.submissions)}><CheckIcon /></a></Tip></>
+                  ) : null}
                   {!r.onBrightspace ? <span class="pn-muted"> · {copy.notOnBrightspace}</span> : null}
                 </td>
                 <td class="pn-up-weight"><Weight row={r} /></td>

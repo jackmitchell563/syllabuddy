@@ -79,6 +79,7 @@ export function enhanceTable(page: GradesPageDom): TableHandle {
     const wrapped: HTMLElement[] = [];
     const classes = new Map<Element, string | null>();
     const spans = new Map<HTMLTableCellElement, number>();
+    const renamed = new Map<Element, string | null>();
     const feedback: { block: Element; text: Element; toggle: HTMLButtonElement }[] = [];
     /** Shows "more" only where the feedback does not fit on its one line. Measured with the toggle out of the way. */
     const fit = () => {
@@ -196,6 +197,8 @@ export function enhanceTable(page: GradesPageDom): TableHandle {
       classes.clear();
       for (const [cell, span] of spans) cell.colSpan = span;
       spans.clear();
+      for (const [label, text] of renamed) label.textContent = text;
+      renamed.clear();
     };
 
     const build = (model: CourseModel, ctx: TableContext) => {
@@ -243,6 +246,12 @@ export function enhanceTable(page: GradesPageDom): TableHandle {
           const row = native ? native.row : made!.row;
           const cell = (i: number): Element | null => (i < 0 ? null : made ? made.cells[i] : native!.byColumn[i] ?? null);
           if (native) flatten(native);
+          // An "Untitled" row shows the name found for it (nameUntitled).
+          const label = native && native.name !== item.name ? native.cells.name.querySelector('label') : null;
+          if (label) {
+            renamed.set(label, label.textContent);
+            label.textContent = item.name;
+          }
           placed.add(row);
           // pn-row gives the row our colour variables; pn-in indents it under its group heading (D14).
           mark(row, multi ? ['pn-row', 'pn-in'] : ['pn-row']);

@@ -15,7 +15,44 @@ export async function fetchGrades(ou: string): Promise<GradesSnapshot | null> {
   if (!doc) return null;
   const grades = parseGrades(doc, ou);
   if (!grades) warnOnce(path, 'no grade table in the fetched page');
-  return grades;
+  return grades && nameUntitled(grades);
+}
+
+interface GradeValue { GradeObjectIdentifier?: string | number; GradeObjectName?: string; PointsDenominator?: number | null }
+interface GradedTool { Name?: string; GradeItemId?: number | string | null }
+
+/** The name Brightspace gives a grade item its instructor never named. */
+const UNTITLED = /^untitled$/i;
+
+/**
+ * Gives each "Untitled" grade item the name of the assignment or quiz that feeds it: the tool's
+ * GradeItemId is the grade item's id. Keys stay as parsed, so rows are still found in the table.
+ * Asks Brightspace nothing when no item is untitled.
+ */
+export async function nameUntitled(grades: GradesSnapshot): Promise<GradesSnapshot> {
+  if (!grades.items.some((i) => UNTITLED.test(i.name))) return grades;
+  const { le } = await apiVersions();
+  const api = `/d2l/api/le/${le}/${grades.ou}`;
+  const [values, folders, quizzes] = await Promise.all([
+    getJson<GradeValue[]>(`${api}/grades/values/myGradeValues/`),
+    allObjects<GradedTool>(`${api}/dropbox/folders/`),
+    allObjects<GradedTool>(`${api}/quizzes/`),
+  ]);
+  const toolName = new Map<string, string>();
+  for (const t of [...folders, ...quizzes]) if (t?.GradeItemId != null && t.Name?.trim()) toolName.set(String(t.GradeItemId), t.Name.trim());
+  const items = grades.items.map((item) => {
+    if (!UNTITLED.test(item.name)) return item;
+    // The table carries no ids: an untitled value with the same maximum is the same item.
+    // shortcut: two untitled items with the same maximum stay untitled, upgrade to matching by row order if that turns up.
+    const names = new Set(
+      arr<GradeValue>(values)
+        .filter((v) => UNTITLED.test(v?.GradeObjectName?.trim() ?? '') && (v.PointsDenominator == null || item.pointsMax == null || v.PointsDenominator === item.pointsMax))
+        .map((v) => toolName.get(String(v.GradeObjectIdentifier)))
+        .filter((n) => n != null),
+    );
+    return names.size === 1 ? { ...item, name: [...names][0] } : item;
+  });
+  return { ...grades, items };
 }
 
 // ───────────────────────── courses ─────────────────────────
@@ -220,8 +257,8 @@ export async function fetchAnnouncements(ou: string): Promise<Announcement[]> {
 // ───────────────────────── due dates ─────────────────────────
 
 interface CalendarEvent { Title?: string; StartDateTime?: string | null; EndDateTime?: string | null; EventType?: number }
-interface DropboxFolder { Name?: string; DueDate?: string | null; IsHidden?: boolean }
-interface Quiz { Name?: string; DueDate?: string | null; EndDate?: string | null; IsActive?: boolean }
+interface DropboxFolder { Id?: number | string; Name?: string; DueDate?: string | null; IsHidden?: boolean }
+interface Quiz { QuizId?: number | string; Name?: string; DueDate?: string | null; EndDate?: string | null; IsActive?: boolean }
 
 const DAY = 86_400_000;
 const DUE_EVENT = 6;
@@ -241,12 +278,20 @@ export async function fetchDue(ou: string): Promise<DueItem[]> {
   ]);
 
   const byName = new Map<string, DueItem>();
-  const add = (name: string | undefined, due: string | null | undefined) => {
+  const add = (name: string | undefined, due: string | null | undefined, url?: string) => {
     const key = normName(name ?? '');
+    const had = byName.get(key);
+    // The first source to name an item keeps it; a tool that lists it too still gives its page.
+    if (had) {
+      had.url ??= url;
+      return;
+    }
     const t = Date.parse(due ?? '');
-    // The first source to name an item keeps it.
-    if (key && !Number.isNaN(t) && !byName.has(key)) byName.set(key, { name: name!.trim(), due: new Date(t).toISOString() });
+    if (key && !Number.isNaN(t)) byName.set(key, { name: name!.trim(), due: new Date(t).toISOString(), ...(url ? { url } : {}) });
   };
+  const page = (path: string, param: string, id: number | string | undefined) =>
+    id == null ? undefined : `/d2l/lms/${path}?ou=${encodeURIComponent(ou)}&${param}=${encodeURIComponent(id)}`;
+  const folderUrl = (f: DropboxFolder) => page('dropbox/user/folder_submit_files.d2l', 'db', f.Id);
   // Calendar first. Only its due-date events: the rest are availability dates, not deadlines.
   // The server ignores eventType before le 1.94 and sends no EventType either; then the title's suffix decides.
   for (const e of events) {
@@ -254,8 +299,16 @@ export async function fetchDue(ou: string): Promise<DueItem[]> {
     if (e?.EventType === DUE_EVENT || (e?.EventType == null && DUE_SUFFIX.test(title))) add(title.replace(DUE_SUFFIX, ''), e.EndDateTime ?? e.StartDateTime);
   }
   // The tools' own records catch what an instructor kept off the calendar.
-  for (const f of folders) if (f?.IsHidden !== true) add(f?.Name, f?.DueDate);
+  for (const f of folders) if (f?.IsHidden !== true) add(f?.Name, f?.DueDate, folderUrl(f));
   // Many instructors set only an end date on a quiz; that is its deadline.
-  for (const q of quizzes) if (q?.IsActive !== false) add(q?.Name, q?.DueDate ?? q?.EndDate);
+  for (const q of quizzes) if (q?.IsActive !== false) add(q?.Name, q?.DueDate ?? q?.EndDate, page('quizzing/user/quiz_summary.d2l', 'qi', q?.QuizId));
+  // The student's own submissions, one request per assignment, so only for those still coming up.
+  await Promise.all(folders.map(async (f) => {
+    const item = byName.get(normName(f?.Name ?? ''));
+    if (!item?.url || item.url !== folderUrl(f) || Date.parse(item.due) < Date.now() - DAY) return;
+    const mine = await getJson(`${api}/dropbox/folders/${encodeURIComponent(f.Id!)}/submissions/mysubmissions/`);
+    const n = arr<{ Submissions?: unknown }>(mine).reduce((sum, e) => sum + arr(e?.Submissions).length, 0);
+    if (n) item.submissions = n;
+  }));
   return [...byName.values()];
 }

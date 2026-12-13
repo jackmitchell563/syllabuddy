@@ -29,14 +29,6 @@
 .pn-caption { margin-block: 0 0.5rem; font-size: 24px; line-height: 1.7rem; font-weight: 700; text-align: center; }
 .pn-target { margin-block: 0 0.75rem; }
 
-/* ── Brightspace's own final grade on one line: title left, fields centred, the last one right ── */
-.pn-final { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; align-items: center; margin: 0 0 0.6rem; font-size: 0.8rem; line-height: 1.2rem; }
-.pn-final > * { padding: 0.15rem 1rem; text-align: center; }
-.pn-final > * + * { border-inline-start: 1px solid var(--pn-line); }
-.pn-final > :first-child { padding-inline-start: 0; text-align: start; font-weight: 700; }
-.pn-final > :last-child { padding-inline-end: 0; text-align: end; }
-.pn-final-label { font-size: 0.7rem; line-height: 1rem; color: var(--pn-muted); }
-
 /* Brightspace's own number, under the grade table. */
 /* Brightspace's grid keeps 29px of empty room under the table and the page 10px under its content: these margins leave 20px on both sides of the line. */
 .pn-fcg { margin: -9px 0 10px; font-size: 0.8rem; line-height: 1.2rem; color: var(--pn-muted); }

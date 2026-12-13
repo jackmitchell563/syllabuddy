@@ -7,8 +7,7 @@
  */
 import { render } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { locateGradesPage, parseGrades, type GradesPageDom } from '../../brightspace';
-import { finalFields } from '../../brightspace/grades-dom';
+import { locateGradesPage, nameUntitled, parseGrades, type GradesPageDom } from '../../brightspace';
 import { copy } from '../../shared/copy';
 import { buildModel, standing } from '../../shared/engine';
 import { send } from '../../shared/messages';
@@ -53,25 +52,20 @@ function GradesApp({ page, grades }: { page: GradesPageDom; grades: GradesSnapsh
     table.current.update(model, { policy, onEditRule: setEditing });
   }, [model]);
 
-  // Brightspace's own final grade gives way to one line only once the rules are confirmed (D4).
+  // Brightspace's own final grade stays exactly as it is until the rules are confirmed (B3). Then our card
+  // takes its place, with one line under the table when the two grades differ (D4).
+  const final = grades?.final?.pct ?? null;
+  const replaced = !!model?.confirmed && final != null;
   const fcgNote = useMemo(() => {
-    const final = grades?.final;
-    if (!model?.confirmed || final?.pct == null) return null;
+    if (!model || !replaced) return null;
     const ours = standing(model).pct;
-    if (ours == null || Math.abs(ours - final.pct) < 0.1) return null;
-    return copy.fcg(String(final.pct));
-  }, [model, grades]);
-
-  // Until then it stays, but on one compact line of ours in place of Brightspace's large block.
-  const native = useMemo(() => {
-    const [heading, block] = page.finalBlock;
-    const fields = block ? finalFields(block).filter((x) => x.value) : [];
-    return heading && fields.length ? { title: heading.textContent?.trim() ?? '', fields } : null;
-  }, [page]);
+    if (ours == null || Math.abs(ours - final!) < 0.1) return null;
+    return copy.fcg(String(final));
+  }, [model, replaced]);
 
   useEffect(() => {
-    for (const el of page.finalBlock) el.classList.toggle(HIDDEN, active && (!!native || !!fcgNote));
-  }, [active, fcgNote]);
+    for (const el of page.finalBlock) el.classList.toggle(HIDDEN, replaced);
+  }, [replaced]);
 
   // The note goes under the grade table, which is outside our root: a plain element beside Brightspace's grid.
   useEffect(() => {
@@ -119,17 +113,6 @@ function GradesApp({ page, grades }: { page: GradesPageDom; grades: GradesSnapsh
     <>
       <div class="pn-banner">{banner}</div>
       {model ? <Card ou={page.ou} /> : null}
-      {active && native && !fcgNote ? (
-        <div class="pn-final">
-          <div class="pn-final-title" role="heading" aria-level={2}>{native.title}</div>
-          {native.fields.map((x) => (
-            <div key={x.label}>
-              <div class="pn-final-label">{x.label}</div>
-              <div>{x.value}</div>
-            </div>
-          ))}
-        </div>
-      ) : null}
     </>
   );
 }
@@ -149,6 +132,7 @@ async function main() {
   let grades: GradesSnapshot | null = null;
   try {
     grades = parseGrades(document, page.ou);
+    if (grades) grades = await nameUntitled(grades);
   } catch (e) {
     console.warn('[Syllabuddy] grade table not readable', e);
   }
